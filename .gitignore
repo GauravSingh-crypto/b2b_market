@@ -1,0 +1,9 @@
+.DS_Store
+.localized
+__pycache__/
+.venv/
+*.pyc
+data/raw/*
+warehouse/*
+!data/raw/.gitkeep
+!warehouse/.gitkeep
