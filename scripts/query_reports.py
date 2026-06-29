@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 import duckdb
@@ -19,7 +21,15 @@ REPORTS = {
 
 
 def main() -> None:
-    con = duckdb.connect(str(WAREHOUSE_DB), read_only=True)
+    try:
+        con = duckdb.connect(str(WAREHOUSE_DB), read_only=True)
+    except duckdb.IOException as exc:
+        if "Could not set lock" not in str(exc):
+            raise
+        snapshot = Path(tempfile.gettempdir()) / "b2b_mart_snapshot.duckdb"
+        shutil.copy2(WAREHOUSE_DB, snapshot)
+        print(f"Warehouse is locked by another app. Reading snapshot: {snapshot}")
+        con = duckdb.connect(str(snapshot), read_only=True)
     for title, query in REPORTS.items():
         print(f"\n## {title}")
         result = con.execute(query)

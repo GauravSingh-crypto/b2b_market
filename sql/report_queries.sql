@@ -1,4 +1,5 @@
--- Run these after connecting VS Code/SQLTools to warehouse/b2b_mart.duckdb.
+-- Run these after connecting directly to:
+-- /Users/gauravsingh/Desktop/toptal/Gaurav-singh-1/warehouse/b2b_mart.duckdb
 
 -- 1. Most popular used devices for B2B clients.
 SELECT *
@@ -22,7 +23,28 @@ SELECT *
 FROM audit.error_records;
 
 -- Useful table list.
-SHOW TABLES FROM bronze;
-SHOW TABLES FROM silver;
-SHOW TABLES FROM mart;
-SHOW TABLES FROM audit;
+SELECT table_schema, table_name
+FROM information_schema.tables
+WHERE table_schema IN ('bronze', 'silver', 'mart', 'audit')
+ORDER BY table_schema, table_name;
+
+-- Tables by layer.
+SELECT table_name
+FROM information_schema.tables
+WHERE table_schema = 'bronze'
+ORDER BY table_name;
+
+SELECT table_name
+FROM information_schema.tables
+WHERE table_schema = 'silver'
+ORDER BY table_name;
+
+SELECT table_name
+FROM information_schema.tables
+WHERE table_schema = 'mart'
+ORDER BY table_name;
+
+SELECT table_name
+FROM information_schema.tables
+WHERE table_schema = 'audit'
+ORDER BY table_name;

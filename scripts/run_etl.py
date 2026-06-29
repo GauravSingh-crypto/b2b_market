@@ -208,10 +208,10 @@ class EtlJob:
                 error_rows.append((self.run_id, "web_log", str(line_number), "invalid request timestamp", raw_line, datetime.utcnow()))
                 continue
             user_agent = data["user_agent"]
-            if "Mobile" in user_agent or "iPhone" in user_agent or "Android" in user_agent:
-                device_type = "mobile"
-            elif "iPad" in user_agent:
+            if "iPad" in user_agent:
                 device_type = "tablet"
+            elif "Mobile" in user_agent or "iPhone" in user_agent or "Android" in user_agent:
+                device_type = "mobile"
             else:
                 device_type = "desktop"
             first_octet = int(data["ip"].split(".")[0]) if data["ip"].split(".")[0].isdigit() else 0

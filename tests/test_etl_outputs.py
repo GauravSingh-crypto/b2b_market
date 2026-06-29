@@ -1,5 +1,7 @@
 import sqlite3
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,6 +12,17 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from b2b_dw.config import SOURCE_DB, WAREHOUSE_DB
+
+
+def connect_warehouse_read_only():
+    try:
+        return duckdb.connect(str(WAREHOUSE_DB), read_only=True)
+    except duckdb.IOException as exc:
+        if "Could not set lock" not in str(exc):
+            raise
+        snapshot = Path(tempfile.gettempdir()) / "b2b_mart_test_snapshot.duckdb"
+        shutil.copy2(WAREHOUSE_DB, snapshot)
+        return duckdb.connect(str(snapshot), read_only=True)
 
 
 class GeneratedDataTest(unittest.TestCase):
@@ -37,7 +50,7 @@ class GeneratedDataTest(unittest.TestCase):
 
     def test_warehouse_has_report_tables_and_error_records(self):
         self.assertTrue(WAREHOUSE_DB.exists(), "Run scripts/run_etl.py before this test.")
-        con = duckdb.connect(str(WAREHOUSE_DB), read_only=True)
+        con = connect_warehouse_read_only()
 
         for table_name in [
             "mart.report_top_devices",

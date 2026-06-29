@@ -1,0 +1,10 @@
+{
+  "sqltools.connections": [
+    {
+      "name": "B2B DuckDB Warehouse",
+      "driver": "DuckDB",
+      "database": "${workspaceFolder}/warehouse/b2b_mart.duckdb",
+      "previewLimit": 50
+    }
+  ]
+}
